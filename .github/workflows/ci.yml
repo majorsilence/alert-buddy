@@ -25,7 +25,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet workload install ios
+      # Pinned to workload set 10.0.401 (.NET for iOS 26.5): the newer set needs Xcode 27, which the macos runner image does not have yet.
+      # Move the pin deliberately, with the runner's Xcode in view (the framework's own CI does the same).
+      - run: dotnet workload install ios --version 10.0.401
       - run: dotnet build src/AlertBuddy.iOS -c Release -r iossimulator-arm64
 
   build-test:
