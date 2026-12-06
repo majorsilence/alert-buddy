@@ -59,7 +59,7 @@ namespace AlertBuddy.Android.Platform
             var stream = context.Assets!.Open ($"sounds/{SoundFiles.FileName (cue)}");
             return new AudioPlayer (stream) {
                 Loop = loop,
-                Usage = cue is Cue.Alarm or Cue.Code3 or Cue.MarchTime or Cue.Continuous or Cue.VoiceEvacuation ? AudioUsage.Alarm : cue is Cue.Warning or Cue.AllClear ? AudioUsage.Notification : AudioUsage.Effect,
+                Usage = cue is Cue.Alarm or Cue.Code3 or Cue.MarchTime or Cue.Continuous or Cue.VoiceEvacuation or Cue.Bell ? AudioUsage.Alarm : cue is Cue.Warning or Cue.AllClear ? AudioUsage.Notification : AudioUsage.Effect,
             };
         }
     }

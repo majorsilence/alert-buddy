@@ -15,6 +15,7 @@ Write ("code3", Code3 ());
 Write ("marchtime", MarchTime ());
 Write ("continuous", Continuous ());
 Write ("voice", VoiceChime ());
+Write ("bell", Bell ());
 
 void Write (string name, double[] samples, double peak = Peak)
 {
@@ -122,3 +123,29 @@ double[] Continuous ()
 
 // The two-note attention chime that opens a voice evacuation message; the spoken words come from the device's voice. Then a rest, looped.
 double[] VoiceChime () => Join (Note (880, 0.45, 3), Note (659.25, 0.7, 3), Silence (0.4));
+
+// A bell struck again and again, as a fire bell is: a metal bell's partials are not whole multiples of one note, which is what makes it
+// ring rather than hum. Each strike rings for about a second, so the strikes overlap, and the tail of the last one wraps round into the
+// start of the loop so the join cannot be heard.
+double[] Bell ()
+{
+    const double strikeEvery = 0.28, loopSeconds = 1.68, ring = 1.3, root = 760;
+    (double Ratio, double Level, double Decay)[] partials = [(0.5, 0.35, 2.5), (1.0, 1.0, 3.5), (1.183, 0.6, 4.5), (1.506, 0.45, 5.5), (2.0, 0.5, 6.5), (2.514, 0.3, 8), (2.662, 0.25, 8.5), (3.011, 0.2, 10), (4.166, 0.12, 14)];
+
+    var n = (int)(loopSeconds * Rate);
+    var data = new double[n];
+    for (var strike = 0; strike * strikeEvery < loopSeconds - 1e-9; strike++) {
+        var start = (int)(strike * strikeEvery * Rate);
+        var length = (int)(ring * Rate);
+        for (var i = 0; i < length; i++) {
+            var t = i / (double)Rate;
+            var attack = Math.Min (1, t / 0.002);
+            var tail = Math.Min (1, (ring - t) / 0.05);
+            var sample = 0.0;
+            foreach (var (ratio, level, decay) in partials)
+                sample += level * Math.Sin (2 * Math.PI * root * ratio * t) * Math.Exp (-decay * t);
+            data[(start + i) % n] += sample * attack * tail;
+        }
+    }
+    return data;
+}

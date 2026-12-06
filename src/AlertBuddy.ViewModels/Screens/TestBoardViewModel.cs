@@ -69,7 +69,7 @@ namespace AlertBuddy.ViewModels.Screens
         /// <summary>The sound a device makes, or null for one that is silent.</summary>
         public static Cue? CueFor (BoardDevice device) => device switch {
             BoardDevice.HornStrobe => Cue.Code3,          // the "temporal 3" horn: three beeps, a pause
-            BoardDevice.Bell => Cue.MarchTime,            // the nearest to a bell until the app has a bell of its own
+            BoardDevice.Bell => Cue.Bell,
             BoardDevice.Speaker => Cue.VoiceEvacuation,
             _ => null,
         };

@@ -39,7 +39,7 @@ namespace AlertBuddy.ViewModels.Tests.Screens
 
         [Theory]
         [InlineData (BoardDevice.HornStrobe, "Loop:Code3@0.4")]
-        [InlineData (BoardDevice.Bell, "Loop:MarchTime@0.4")]
+        [InlineData (BoardDevice.Bell, "Loop:Bell@0.4")]
         [InlineData (BoardDevice.Speaker, "Loop:VoiceEvacuation@0.4")]
         public async Task ADeviceSoundsQuietly_UntilItIsPressedAgain (BoardDevice device, string expected)
         {
@@ -77,7 +77,7 @@ namespace AlertBuddy.ViewModels.Tests.Screens
             board.ToggleCommand.Execute (BoardDevice.Bell);
 
             Assert.Equal (BoardDevice.Bell, board.Active);
-            Assert.Equal (["Loop:Code3@0.4", "StopLoop", "Loop:MarchTime@0.4"], rig.Sound.Calls);
+            Assert.Equal (["Loop:Code3@0.4", "StopLoop", "Loop:Bell@0.4"], rig.Sound.Calls);
         }
 
         [Fact]
@@ -89,7 +89,7 @@ namespace AlertBuddy.ViewModels.Tests.Screens
 
             board.BackCommand.Execute (null);
 
-            Assert.Equal (["Loop:MarchTime@0.4", "StopLoop"], rig.Sound.Calls);
+            Assert.Equal (["Loop:Bell@0.4", "StopLoop"], rig.Sound.Calls);
         }
 
         [Fact]

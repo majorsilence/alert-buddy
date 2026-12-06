@@ -19,6 +19,7 @@ namespace AlertBuddy.Shared.Platform
             Cue.MarchTime => "marchtime",
             Cue.Continuous => "continuous",
             Cue.VoiceEvacuation => "voice",
+            Cue.Bell => "bell",
             _ => "practice",
         };
 

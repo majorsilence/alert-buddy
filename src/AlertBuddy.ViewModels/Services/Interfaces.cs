@@ -36,6 +36,9 @@ namespace AlertBuddy.ViewModels.Services
 
         /// <summary>The attention chime that opens a voice evacuation message; the spoken words come from <see cref="ISpeaker"/>.</summary>
         VoiceEvacuation,
+
+        /// <summary>A bell struck over and over, a ringing fire bell. Used by the test board.</summary>
+        Bell,
     }
 
     /// <summary>
