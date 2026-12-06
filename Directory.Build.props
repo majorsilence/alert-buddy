@@ -12,5 +12,7 @@
     <!-- Release builds treat warnings as errors, as the framework does. -->
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
     <NuGetAudit>true</NuGetAudit>
+    <!-- The one version of the app: the desktop's About line and the Android display version follow it, and a release tag is v plus this. -->
+    <Version>0.1.0</Version>
   </PropertyGroup>
 </Project>

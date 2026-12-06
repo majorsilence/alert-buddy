@@ -9,7 +9,7 @@
          some devices. It is the minutes since 2026-01-01, so every build is newer than the last (an int holds it until the year 6000). A
          published release would set it by hand. -->
     <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">$([System.Math]::Floor($([System.DateTime]::UtcNow.Subtract($([System.DateTime]::Parse('2026-01-01T00:00:00Z').ToUniversalTime())).TotalMinutes)))</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">$(Version)</ApplicationDisplayVersion>
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
   </PropertyGroup>
 
