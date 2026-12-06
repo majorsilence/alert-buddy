@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.majorsilence.alertbuddy</id>
+  <name>Alert Buddy</name>
+  <summary>A friendly alert receiver for a family</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Alert Buddy connects to a self-hosted ntfy server and turns "something needs a look" messages into a small character, a sound and one instruction: tell a grown-up.</p>
+    <p>It is a helper. It does not replace smoke or heat alarms.</p>
+  </description>
+  <launchable type="desktop-id">com.majorsilence.alertbuddy.desktop</launchable>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="@VERSION@" date="@DATE@" />
+  </releases>
+</component>

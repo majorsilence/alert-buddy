@@ -1,6 +1,11 @@
 name: Release
 
-# A tag like v0.1.0 builds the Android APK and attaches it to a DRAFT GitHub release; a person reads it and presses publish.
+# A tag like v0.1.0 builds the Android APK and the desktop installers and attaches them to a DRAFT GitHub release; a person reads
+# it and presses publish. Installers: Linux deb, rpm and flatpak (x64, arm64), Windows setup exe (x64, arm64), macOS pkg (arm64).
+# macOS signing and notarisation are optional and come only from secrets: MAC_CERTS_BASE64 (a .p12 holding the Developer ID
+# Application and Installer certificates), MAC_CERTS_PASSWORD, MAC_APP_IDENTITY, MAC_PKG_IDENTITY, and for notarisation
+# MAC_NOTARY_APPLE_ID, MAC_NOTARY_TEAM_ID, MAC_NOTARY_PASSWORD. Without them the pkg is unsigned and the release notes say so.
+# Windows installers are unsigned. The iOS head is compiled by CI but not released: it needs an Apple account to sign.
 # Signing material comes only from repository secrets (never the repo): ANDROID_KEYSTORE_BASE64 (the keystore file, base64),
 # ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD. Without them the APK is signed with the .NET Android
 # debug key: installable by hand, not for a store, and the release notes say so.
@@ -62,13 +67,137 @@ jobs:
         run: |
           mkdir -p release
           cp src/AlertBuddy.Android/bin/Release/net10.0-android/*-Signed.apk release/AlertBuddy-${{ steps.version.outputs.name }}.apk
-      - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+      - uses: actions/upload-artifact@v4
         with:
-          name: Alert Buddy ${{ steps.version.outputs.name }}
+          name: dist-android
+          path: release/*
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, runner: ubuntu-24.04 }
+          - { rid: linux-arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y --noninteractive flathub org.freedesktop.Platform//24.08 org.freedesktop.Sdk//24.08
+      - name: Work out the version
+        id: version
+        run: echo "name=${GITHUB_REF_NAME:-dev}" | sed 's/=v/=/' >> "$GITHUB_OUTPUT"
+      - name: Build deb, rpm and flatpak
+        run: |
+          v=${{ steps.version.outputs.name }}
+          ./packaging/linux/build-deb.sh ${{ matrix.rid }} "$v" release
+          ./packaging/linux/build-rpm.sh ${{ matrix.rid }} "$v" release
+          ./packaging/linux/build-flatpak.sh ${{ matrix.rid }} "$v" release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.rid }}
+          path: release/*
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, arch: x64 }
+          - { rid: win-arm64, arch: arm64 }
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Work out the version
+        id: version
+        shell: bash
+        run: echo "name=${GITHUB_REF_NAME:-dev}" | sed 's/=v/=/' >> "$GITHUB_OUTPUT"
+      - name: Publish
+        run: dotnet publish src/AlertBuddy.Desktop -c Release -r ${{ matrix.rid }} --self-contained -o publish
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build the installer
+        run: >-
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          /DAppVersion=${{ steps.version.outputs.name }} /DArch=${{ matrix.arch }}
+          /DSourceDir=${{ github.workspace }}\publish /DOutDir=${{ github.workspace }}\release
+          packaging\windows\alertbuddy.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.rid }}
+          path: release/*
+
+  macos:
+    runs-on: macos-latest
+    outputs:
+      signed: ${{ steps.keychain.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Work out the version
+        id: version
+        run: echo "name=${GITHUB_REF_NAME:-dev}" | sed 's/=v/=/' >> "$GITHUB_OUTPUT"
+      - name: Import signing certificates
+        id: keychain
+        env:
+          CERTS: ${{ secrets.MAC_CERTS_BASE64 }}
+          CERTS_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
+        run: |
+          if [ -z "$CERTS" ]; then echo "signed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "$CERTS" | base64 -d > "$RUNNER_TEMP/certs.p12"
+          security create-keychain -p ci "$RUNNER_TEMP/build.keychain"
+          security set-keychain-settings -lut 21600 "$RUNNER_TEMP/build.keychain"
+          security unlock-keychain -p ci "$RUNNER_TEMP/build.keychain"
+          security import "$RUNNER_TEMP/certs.p12" -k "$RUNNER_TEMP/build.keychain" -P "$CERTS_PASSWORD" -T /usr/bin/codesign -T /usr/bin/productsign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci "$RUNNER_TEMP/build.keychain"
+          security list-keychains -d user -s "$RUNNER_TEMP/build.keychain" login.keychain
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - name: Build the pkg
+        env:
+          MAC_APP_IDENTITY: ${{ secrets.MAC_APP_IDENTITY }}
+          MAC_PKG_IDENTITY: ${{ secrets.MAC_PKG_IDENTITY }}
+        run: ./packaging/macos/build-pkg.sh ${{ steps.version.outputs.name }} release
+      - name: Notarise
+        if: steps.keychain.outputs.signed == 'true'
+        run: |
+          if [ -z "${{ secrets.MAC_NOTARY_APPLE_ID }}" ]; then echo "No notarisation credentials; skipping."; exit 0; fi
+          xcrun notarytool submit release/*.pkg --wait \
+            --apple-id "${{ secrets.MAC_NOTARY_APPLE_ID }}" --team-id "${{ secrets.MAC_NOTARY_TEAM_ID }}" --password "${{ secrets.MAC_NOTARY_PASSWORD }}"
+          xcrun stapler staple release/*.pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-osx-arm64
+          path: release/*
+
+  release:
+    needs: [android, linux, windows, macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: release
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Alert Buddy ${{ github.ref_name }}
           draft: true
           generate_release_notes: true
           body: |
             Alert Buddy is a helper. It does not replace smoke or heat alarms. This build has run on an emulator, not yet on a real phone.
-            ${{ steps.keystore.outputs.signed != 'true' && 'Signed with the .NET Android debug key: install by hand, not for a store.' || '' }}
+            Android is signed with the release key only when the repository has one; otherwise it uses the .NET Android debug key: install by hand, not for a store.
+            Windows installers are unsigned, so SmartScreen may warn. ${{ needs.macos.outputs.signed != 'true' && 'The macOS package is unsigned: right-click it and choose Open.' || '' }}
           files: release/*

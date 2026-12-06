@@ -13,6 +13,8 @@ src/AlertBuddy.ViewModels/  CommunityToolkit.Mvvm view models, one per screen, a
 src/AlertBuddy.Shared/      Majorsilence.Forms views, custom controls, binder helpers, theme, platform adapters
 src/AlertBuddy.Desktop/     Avalonia desktop head        src/AlertBuddy.Android/  Android head
 src/AlertBuddy.Wasm/        browser head (a demo, not a live receiver)
+src/AlertBuddy.iOS/        iPhone and iPad head (compiles to an empty library off a Mac; see docs/packaging.md)
+packaging/                 deb, rpm, flatpak, Windows setup, macOS pkg scripts (docs/packaging.md)
 tests/                      xunit v3: Core.Tests, ViewModels.Tests (no UI), Shared.Tests (Headless backend), TestSupport (fakes)
 tools/                      hygiene and shim guards; FakeNtfy (a local ntfy-compatible server); Harness (the M1 console demo);
                             SoundSynth arrives with milestone 6

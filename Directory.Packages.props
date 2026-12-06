@@ -21,6 +21,7 @@
   <ItemGroup Label="Avalonia heads">
     <PackageVersion Include="Avalonia.Android" Version="12.1.1" />
     <PackageVersion Include="Avalonia.Browser" Version="12.1.1" />
+    <PackageVersion Include="Avalonia.iOS" Version="12.1.1" />
   </ItemGroup>
 
   <ItemGroup Label="MVVM">

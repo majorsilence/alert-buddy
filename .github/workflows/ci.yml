@@ -17,6 +17,17 @@ jobs:
       - run: ./tools/check-hygiene.sh
       - run: ./tools/check-shims.sh
 
+  ios:
+    # The iPhone and iPad head only compiles on a Mac with the ios workload; elsewhere it is an empty library.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install ios
+      - run: dotnet build src/AlertBuddy.iOS -c Release -r iossimulator-arm64
+
   build-test:
     runs-on: ubuntu-latest
     steps:

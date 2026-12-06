@@ -1,0 +1,38 @@
+# Flatpak of the prebuilt, self-contained desktop build. The build runs offline, so the program is published first (build-flatpak.sh)
+# and this manifest only installs it. runtime-version follows what flathub currently maintains; bump it when it is retired.
+app-id: com.majorsilence.alertbuddy
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+command: alertbuddy
+finish-args:
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=dri
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.secrets
+  # Self-contained .NET reads system ICU through the runtime; the invariant mode is the safe default in a sandbox.
+  - --env=DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+modules:
+  - name: alertbuddy
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/lib/alertbuddy /app/bin
+      - cp -a app/. /app/lib/alertbuddy/
+      - chmod 755 /app/lib/alertbuddy/AlertBuddy
+      - ln -s ../lib/alertbuddy/AlertBuddy /app/bin/alertbuddy
+      - install -Dm644 com.majorsilence.alertbuddy.desktop /app/share/applications/com.majorsilence.alertbuddy.desktop
+      - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/com.majorsilence.alertbuddy.png
+      - install -Dm644 com.majorsilence.alertbuddy.metainfo.xml /app/share/metainfo/com.majorsilence.alertbuddy.metainfo.xml
+    sources:
+      - type: dir
+        path: stage/app
+        dest: app
+      - type: file
+        path: stage/com.majorsilence.alertbuddy.desktop
+      - type: file
+        path: stage/icon-256.png
+      - type: file
+        path: stage/com.majorsilence.alertbuddy.metainfo.xml

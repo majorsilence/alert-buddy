@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The iPhone and iPad head. A real iOS app only on a Mac with the `ios` workload (`dotnet workload install ios`); everywhere else
+       (Linux, Windows, CI's other jobs) this compiles as an empty library so a solution-wide build still works. Force it with
+       -p:EnableIOSHead=true. Same arrangement as the framework's own Gallery.iOS. -->
+  <PropertyGroup>
+    <EnableIOSHead Condition="'$(EnableIOSHead)' == '' and $([MSBuild]::IsOSPlatform('OSX'))">true</EnableIOSHead>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableIOSHead)' == 'true'">
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.majorsilence.alertbuddy</ApplicationId>
+    <ApplicationTitle>Alert Buddy</ApplicationTitle>
+    <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">$(Version)</ApplicationDisplayVersion>
+    <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+    <!-- Avalonia.iOS's own minimum. -->
+    <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
+    <!-- iOS runs ILLink on a plain Release build, and a transitive Avalonia design-time assembly is not trim-annotated (IL2104). Opt only
+         the trimmer out of warnings-as-errors; this project's own C# stays under the rule. -->
+    <ILLinkTreatWarningsAsErrors>false</ILLinkTreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(EnableIOSHead)' != 'true'">
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableIOSHead)' != 'true'">
+    <!-- These use UIKit, Foundation and Avalonia.iOS, which do not exist without the workload. -->
+    <Compile Remove="**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(EnableIOSHead)' == 'true'">
+    <PackageReference Include="Majorsilence.Forms.Avalonia" />
+    <PackageReference Include="Avalonia.iOS" />
+    <ProjectReference Include="..\AlertBuddy.Shared\AlertBuddy.Shared.csproj" />
+    <ImageAsset Include="Assets.xcassets\**" />
+    <!-- The cues are kept in the Android head's assets; the bundle carries the same files beside the program, where DesktopSoundPlayer
+         looks. -->
+    <BundleResource Include="..\AlertBuddy.Android\Assets\sounds\*.wav" Link="Assets\sounds\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

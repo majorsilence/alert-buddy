@@ -6,6 +6,7 @@
     <Project Path="src/AlertBuddy.Desktop/AlertBuddy.Desktop.csproj" />
     <Project Path="src/AlertBuddy.Android/AlertBuddy.Android.csproj" />
     <Project Path="src/AlertBuddy.Wasm/AlertBuddy.Wasm.csproj" />
+    <Project Path="src/AlertBuddy.iOS/AlertBuddy.iOS.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AlertBuddy.Core.Tests/AlertBuddy.Core.Tests.csproj" />

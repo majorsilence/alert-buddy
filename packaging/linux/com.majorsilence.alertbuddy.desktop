@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Alert Buddy
+Comment=A friendly alert receiver for a family
+Exec=alertbuddy
+Icon=com.majorsilence.alertbuddy
+Terminal=false
+Categories=Utility;
+StartupWMClass=AlertBuddy
