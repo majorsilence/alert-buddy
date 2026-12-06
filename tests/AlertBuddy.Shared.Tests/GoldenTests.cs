@@ -100,6 +100,21 @@ namespace AlertBuddy.Shared.Tests
         }
 
         [Fact]
+        public async Task TestBoard_Idle ()
+        {
+            var app = SmokeTests.CreateApp ();
+            try {
+                var form = new MainForm (app);
+                app.Main.StartPracticeCommand.Execute (null);
+                Assert.IsType<PracticeViewModel> (app.Navigator.Current).OpenTestBoardCommand.Execute (null);
+                Assert.IsType<TestBoardViewModel> (app.Navigator.Current);
+                AssertMatchesGolden ("testboard-idle", HeadlessRenderer.CapturePng (form, 420, 720));
+            } finally {
+                await app.DisposeAsync ();
+            }
+        }
+
+        [Fact]
         public async Task Practice_BeforeItStarts ()
         {
             var app = SmokeTests.CreateApp ();

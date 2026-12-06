@@ -84,6 +84,10 @@ namespace AlertBuddy.Shared.Tests
                 app.Main.StartPracticeCommand.Execute (null);
                 AssertAccessible (form, "Practice");
 
+                Assert.IsType<PracticeViewModel> (app.Navigator.Current).OpenTestBoardCommand.Execute (null);
+                AssertAccessible (form, "Test board");
+                app.Navigator.GoBack ();
+
                 app.Navigator.GoBack ();
                 app.Navigator.GoTo<SettingsViewModel> ();
                 AssertAccessible (form, "Settings");

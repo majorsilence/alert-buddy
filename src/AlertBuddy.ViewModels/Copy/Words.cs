@@ -75,6 +75,28 @@ namespace AlertBuddy.ViewModels.Copy
         /// <summary>Shown when a sound is asked for and a grown-up has switched sounds off.</summary>
         public static string SoundsAreOff => Loc.T ("Sounds are switched off.");
 
+        /// <summary>The test board's title.</summary>
+        public static string BoardHeading => Loc.T ("Test board");
+
+        /// <summary>What to do on the test board.</summary>
+        public static string BoardIntro => Loc.T ("Press a device to see and hear it. Press it again to stop. Nothing here is a real alarm.");
+
+        /// <summary>The name of a device on the test board.</summary>
+        public static string BoardName (Screens.BoardDevice device) => device switch {
+            Screens.BoardDevice.Strobe => Loc.T ("Strobe light"),
+            Screens.BoardDevice.HornStrobe => Loc.T ("Horn and strobe"),
+            Screens.BoardDevice.Bell => Loc.T ("Bell"),
+            _ => Loc.T ("Ceiling speaker"),
+        };
+
+        /// <summary>One plain sentence about a device on the test board, for the screen reader and the line under the picture.</summary>
+        public static string BoardCaption (Screens.BoardDevice device) => device switch {
+            Screens.BoardDevice.Strobe => Loc.T ("A bright light that flashes. It makes no sound."),
+            Screens.BoardDevice.HornStrobe => Loc.T ("A loud horn that beeps three times, and a flashing light."),
+            Screens.BoardDevice.Bell => Loc.T ("A bell that rings and rings."),
+            _ => Loc.T ("A chime, then a voice that says what to do."),
+        };
+
         /// <summary>Practice mode's banner.</summary>
         public static string PracticeBanner => Loc.T ("Practice. Nothing is really hot.");
 

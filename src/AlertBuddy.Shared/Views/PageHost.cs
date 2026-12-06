@@ -28,6 +28,7 @@ namespace AlertBuddy.Shared.Views
             Register<AlertDetailViewModel> (vm => new AlertDetailView (vm));
             Register<AlertBookViewModel> (vm => new AlertBookView (vm));
             Register<PracticeViewModel> (vm => new PracticeView (vm));
+            Register<TestBoardViewModel> (vm => new TestBoardView (vm));
             Register<GateViewModel> (vm => new GateView (vm));
             Register<SettingsViewModel> (vm => new SettingsView (vm));
             Register<FirstRunViewModel> (vm => new FirstRunView (vm));

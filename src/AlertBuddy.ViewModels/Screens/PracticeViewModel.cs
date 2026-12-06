@@ -45,6 +45,7 @@ namespace AlertBuddy.ViewModels.Screens
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor (nameof (HearSoundCommand))]
+        [NotifyCanExecuteChangedFor (nameof (OpenTestBoardCommand))]
         private bool isRunning;
 
         [ObservableProperty]
@@ -156,6 +157,14 @@ namespace AlertBuddy.ViewModels.Screens
         }
 
         private bool CanHearSound () => !IsRunning;
+
+        /// <summary>Opens the test board: the pretend alarm devices, one at a time. Not while a practice run is sounding its own.</summary>
+        [RelayCommand (CanExecute = nameof (CanHearSound))]
+        private void OpenTestBoard ()
+        {
+            StopAnnouncements ();
+            navigator.GoTo<TestBoardViewModel> ();
+        }
 
         [RelayCommand]
         private void Start ()

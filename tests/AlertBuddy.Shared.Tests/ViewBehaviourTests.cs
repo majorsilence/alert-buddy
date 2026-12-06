@@ -1,5 +1,6 @@
 using System.Drawing;
 using AlertBuddy.Core.Ntfy;
+using AlertBuddy.Shared.Controls;
 using AlertBuddy.ViewModels.Screens;
 using AlertBuddy.ViewModels.Services;
 using Majorsilence.Forms;
@@ -102,6 +103,37 @@ namespace AlertBuddy.Shared.Tests
                 Assert.Equal ([Cue.Alarm], sound.Played);
                 foreach (var which in Enum.GetValues<PracticeSound> ().Where (w => w != PracticeSound.SameAsAlarm))     // that one is a setting, not a button
                     Assert.True (Find<Control> (form, $"practice.sound.{which}").Visible, which.ToString ());
+            } finally {
+                await app.DisposeAsync ();
+            }
+        }
+
+        [Fact]
+        public async Task OnTheTestBoard_PressingADevice_TurnsItOn_AndPressingItAgainTurnsItOff ()
+        {
+            var app = SmokeTests.CreateApp ();
+            try {
+                var form = new MainForm (app);
+                form.Show ();         // Invalidate does nothing on a form that was never shown (docs/framework-versions.md, 26.9.0)
+                app.Main.StartPracticeCommand.Execute (null);
+                Render (form);
+                Press (form, Find<Control> (form, "practice.board"));
+                var board = Assert.IsType<TestBoardViewModel> (app.Navigator.Current);
+                var idle = HeadlessRenderer.CapturePng (form, 420, 720);
+
+                foreach (var device in board.Devices) {
+                    var picture = Find<AlarmDevice> (form, $"board.device.{device}");
+
+                    Press (form, picture);
+                    Assert.Equal ((device, true), (board.Active, picture.Sounding));
+                    var on = HeadlessRenderer.CapturePng (form, 420, 720);
+                    Directory.CreateDirectory ("render-out");
+                    File.WriteAllBytes ($"render-out/testboard-{device}.png", on);      // for the design review; the folder is git-ignored
+                    Assert.False (on.AsSpan ().SequenceEqual (idle), $"{device} drew the same whether it was on or off");
+
+                    Press (form, picture);
+                    Assert.Equal ((null, false), (board.Active, picture.Sounding));
+                }
             } finally {
                 await app.DisposeAsync ();
             }

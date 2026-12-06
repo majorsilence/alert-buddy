@@ -17,6 +17,38 @@ namespace AlertBuddy.Shared.Tests
             => Assert.Equal (expected, AlertMotion.Resolve (setting, system));
 
         [Fact]
+        public void AStrobe_FlashesOnceASecond_NeverFasterThanThreeTimesASecond ()
+        {
+            // Rising edges of the flash over ten seconds, sampled every 10 ms. Over three a second can trouble people sensitive to flashing.
+            var edges = 0;
+            var wasOn = false;
+            for (var t = 0.0; t < 10; t += 0.01) {
+                var on = AlarmDevice.FlashIsOn (t);
+                if (on && !wasOn)
+                    edges++;
+                wasOn = on;
+            }
+
+            Assert.InRange (edges, 9, 11);
+        }
+
+        [Fact]
+        public void TheHorn_BeepsThreeTimes_ThenPauses ()
+        {
+            var beeps = 0;
+            var wasOn = false;
+            for (var t = 0.0; t < 4; t += 0.01) {
+                var on = AlarmDevice.HornIsOn (t);
+                if (on && !wasOn)
+                    beeps++;
+                wasOn = on;
+            }
+
+            Assert.Equal (3, beeps);
+            Assert.False (AlarmDevice.HornIsOn (3.2));   // the pause
+        }
+
+        [Fact]
         public void TheBeacon_FollowsTheSavedSetting_AndSavingChangesIt ()
         {
             var settings = new SettingsService (new MemorySettingsStore (new AppSettings { ReduceMotion = true }));

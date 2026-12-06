@@ -22,6 +22,7 @@ namespace AlertBuddy.Shared.Views
         private readonly ChunkyButton toldButton;
         private readonly Label soundsHeading;
         private readonly Label soundNote;
+        private readonly ChunkyButton boardButton;
         private readonly List<ChunkyButton> soundButtons = [];
 
         // The label on the button, and the full name for a screen reader. Short, because three sit side by side on a phone.
@@ -41,8 +42,8 @@ namespace AlertBuddy.Shared.Views
             Dock = DockStyle.Fill;
             BackColor = AlertPalette.Ground;
 
-            // Not AutoSize: it takes the room beside Back and wraps there, so its width never depends on a late text measurement.
-            banner = new Label { AutoSize = false, TextAlign = ContentAlignment.TopRight, Text = vm.Banner, ForeColor = AlertPalette.Notice };
+            // Not AutoSize: it takes the whole width under Back and wraps there, so its width never depends on a late text measurement.
+            banner = new Label { AutoSize = false, TextAlign = ContentAlignment.TopCenter, Text = vm.Banner, ForeColor = AlertPalette.Notice };
             Controls.Add (banner);
 
             backButton = new ChunkyButton { Text = Loc.T ("Back"), Size = new Size (136, 56), Location = new Point (16, 16) }.Named ("practice.back");
@@ -81,6 +82,10 @@ namespace AlertBuddy.Shared.Views
                 Controls.Add (button);
             }
 
+            boardButton = new ChunkyButton { Text = Loc.T ("Test board"), Height = 56 }.Named ("practice.board", Loc.T ("Open the test board"));
+            scope.Add (boardButton.BindCommand (vm.OpenTestBoardCommand));
+            Controls.Add (boardButton);
+
             soundNote = new Label { AutoSize = true, ForeColor = AlertPalette.Notice };
             Controls.Add (soundNote);
             scope.Add (vm.Observe (nameof (PracticeViewModel.SoundNote), v => v.SoundNote, note => { soundNote.Text = note; PerformCustomLayout (); }));
@@ -109,8 +114,11 @@ namespace AlertBuddy.Shared.Views
         {
             var w = Width;
             var cx = w / 2;
-            banner.Location = new Point (168, 24);
-            banner.Size = new Size (Math.Max (0, w - 168 - 16), 52);
+            // Back on the left and the test board on the right, the banner on its own line under them.
+            boardButton.Size = new Size (Math.Min (180, w - 136 - 16 * 3), 56);
+            boardButton.Location = new Point (w - boardButton.Width - 16, 16);
+            banner.Location = new Point (16, 76);
+            banner.Size = new Size (Math.Max (0, w - 32), 24);
 
             var bw = Math.Min (420, w - 48);
             toldButton.Size = new Size (bw, 64);
@@ -153,9 +161,9 @@ namespace AlertBuddy.Shared.Views
 
         private void PlaceBuddy (bool compact, int cx)
         {
-            beacon.Size = compact ? new Size (100, 100) : new Size (200, 200);
-            bubble.Size = compact ? new Size (340, 96) : new Size (340, 120);
-            beacon.Location = new Point (cx - beacon.Width / 2, 88);
+            beacon.Size = compact ? new Size (88, 88) : new Size (200, 200);
+            bubble.Size = compact ? new Size (340, 92) : new Size (340, 120);
+            beacon.Location = new Point (cx - beacon.Width / 2, 100);
             bubble.Location = new Point (cx - bubble.Width / 2, beacon.Bottom + 8);
             stepLine.Location = new Point (cx - stepLine.Width / 2, bubble.Bottom + 12);
         }
