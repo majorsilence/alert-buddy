@@ -211,6 +211,9 @@ namespace AlertBuddy.Shared.Tests
             {
                 var form = new Majorsilence.Forms.Form { ClientSize = new System.Drawing.Size (300, 80), FormBorderStyle = Majorsilence.Forms.FormBorderStyle.None };
                 var box = new Majorsilence.Forms.TextBox { Location = new System.Drawing.Point (20, 10), Size = new System.Drawing.Size (240, 50) };
+                // Since framework 26.11.x the first focusable control takes focus on Show, so a button ahead of the box takes it for the calm case.
+                var other = new Majorsilence.Forms.Button { Location = new System.Drawing.Point (270, 10), Size = new System.Drawing.Size (20, 50) };
+                form.Controls.Add (other);
                 form.Controls.Add (box);
                 form.Show ();
                 if (focused)

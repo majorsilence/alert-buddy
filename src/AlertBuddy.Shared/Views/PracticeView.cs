@@ -41,7 +41,8 @@ namespace AlertBuddy.Shared.Views
             Dock = DockStyle.Fill;
             BackColor = AlertPalette.Ground;
 
-            banner = new Label { AutoSize = true, Text = vm.Banner, ForeColor = AlertPalette.Notice };
+            // Not AutoSize: it takes the room beside Back and wraps there, so its width never depends on a late text measurement.
+            banner = new Label { AutoSize = false, TextAlign = ContentAlignment.TopRight, Text = vm.Banner, ForeColor = AlertPalette.Notice };
             Controls.Add (banner);
 
             backButton = new ChunkyButton { Text = Loc.T ("Back"), Size = new Size (136, 56), Location = new Point (16, 16) }.Named ("practice.back");
@@ -108,7 +109,8 @@ namespace AlertBuddy.Shared.Views
         {
             var w = Width;
             var cx = w / 2;
-            banner.Location = new Point (w - banner.Width - 16, 32);
+            banner.Location = new Point (168, 24);
+            banner.Size = new Size (Math.Max (0, w - 168 - 16), 52);
 
             var bw = Math.Min (420, w - 48);
             toldButton.Size = new Size (bw, 64);

@@ -27,7 +27,8 @@ namespace AlertBuddy.Shared.Views
             Dock = DockStyle.Fill;
             BackColor = AlertPalette.Ground;
 
-            message = new Label { AutoSize = true, ForeColor = AlertPalette.OnGround };
+            // Fixed width and centred, so a long line wraps inside the page instead of running off its edge.
+            message = new Label { AutoSize = false, TextAlign = ContentAlignment.TopCenter, ForeColor = AlertPalette.OnGround };
             dots = new Label { AutoSize = true, ForeColor = AlertPalette.OnGround };
             Controls.Add (message);
             Controls.Add (dots);
@@ -69,7 +70,8 @@ namespace AlertBuddy.Shared.Views
         private void PerformCustomLayout ()
         {
             var cx = Width / 2;
-            message.Location = new Point (cx - message.Width / 2, 40);
+            message.Size = new Size (Math.Max (0, Width - 48), 80);
+            message.Location = new Point (24, 40);
             dots.Location = new Point (cx - dots.Width / 2, message.Bottom + 16);
             hold.Location = new Point (cx - hold.Width / 2, message.Bottom + 48);
 
