@@ -106,6 +106,8 @@ namespace AlertBuddy.ViewModels.Copy
         // ---- first run and settings: what is wrong and how to fix it ----
 
         /// <summary>The buddy needs a name.</summary>
+        public static string TemperatureOrder => Loc.T ("The warning temperature has to be lower than the alarm temperature.");
+
         public static string NameNeeded => Loc.T ("Give your buddy a name, up to 16 letters.");
 
         /// <summary>A PIN is four digits.</summary>

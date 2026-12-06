@@ -12,6 +12,18 @@ namespace AlertBuddy.Core.Interpretation
         /// <summary>Priority at or above which (and below the alarm priority) a message is a warning.</summary>
         public int WarningPriority { get; init; } = 4;
 
+        /// <summary>
+        /// Degrees Celsius at or above which a message that carries a temperature is an alarm, whatever its priority. Null leaves the alarm
+        /// to the priority.
+        /// </summary>
+        public double? AlarmTemperature { get; init; }
+
+        /// <summary>
+        /// Degrees Celsius at or above which (and below <see cref="AlarmTemperature"/>) a message that carries a temperature is a warning.
+        /// Below it the message is calm, an all clear. Null leaves the warning to the priority.
+        /// </summary>
+        public double? WarningTemperature { get; init; }
+
         /// <summary>Remove leading emoji and whitespace from titles. Colour emoji may render as boxes on some heads, and the app draws its own icons.</summary>
         public bool StripLeadingEmoji { get; init; } = true;
 

@@ -125,6 +125,12 @@ namespace AlertBuddy.Shared.Views
             Number (nameof (SettingsViewModel.AlarmPriority), 1, 5, v => v.AlarmPriority, (v, n) => v.AlarmPriority = n);
             Caption (Loc.T ("Priority that means a warning"));
             Number (nameof (SettingsViewModel.WarningPriority), 1, 5, v => v.WarningPriority, (v, n) => v.WarningPriority = n);
+            var useTemperature = column.Add (new CheckBox { Text = Loc.T ("Use my own temperatures"), Height = 48 }.Named ("settings.temperatureRules"));
+            scope.Add (useTemperature.BindChecked (vm, nameof (SettingsViewModel.UseTemperatureRules), v => v.UseTemperatureRules, (v, c) => v.UseTemperatureRules = c));
+            Caption (Loc.T ("Warning at this many °C"));
+            Number (nameof (SettingsViewModel.WarningTemperature), -20, 100, v => v.WarningTemperature, (v, n) => v.WarningTemperature = n);
+            Caption (Loc.T ("Alarm at this many °C"));
+            Number (nameof (SettingsViewModel.AlarmTemperature), -20, 100, v => v.AlarmTemperature, (v, n) => v.AlarmTemperature = n);
             var emoji = column.Add (new CheckBox { Text = Loc.T ("Ignore a leading emoji in titles"), Height = 48 }.Named ("settings.emoji"));
             scope.Add (emoji.BindChecked (vm, nameof (SettingsViewModel.StripLeadingEmoji), v => v.StripLeadingEmoji, (v, c) => v.StripLeadingEmoji = c));
             var reset = column.Add (new ChunkyButton { Text = Loc.T ("Use the usual rules"), Height = 56 }.Named ("settings.resetRules"));
@@ -154,7 +160,7 @@ namespace AlertBuddy.Shared.Views
             scope.Add (save.BindCommand (vm.SaveCommand));
 
             scope.Add (vm.Observe (nameof (SettingsViewModel.SavedMessage), v => v.SavedMessage, m => { saved.Text = m ?? ""; column.Relayout (); }));
-            foreach (var name in new[] { nameof (SettingsViewModel.ServerProblem), nameof (SettingsViewModel.TopicProblem), nameof (SettingsViewModel.SignInProblem), nameof (SettingsViewModel.PinProblem), nameof (SettingsViewModel.NameProblem) })
+            foreach (var name in new[] { nameof (SettingsViewModel.ServerProblem), nameof (SettingsViewModel.TopicProblem), nameof (SettingsViewModel.SignInProblem), nameof (SettingsViewModel.PinProblem), nameof (SettingsViewModel.NameProblem), nameof (SettingsViewModel.TemperatureProblem) })
                 scope.Add (vm.Observe (name, v => v, _ => ShowProblems ()));
 
             Resize += (_, _) => PerformCustomLayout ();
@@ -256,7 +262,7 @@ namespace AlertBuddy.Shared.Views
         // The first thing wrong, in plain words, next to Save rather than scattered under every field.
         private void ShowProblems ()
         {
-            problems.Text = vm.ServerProblem ?? vm.TopicProblem ?? vm.SignInProblem ?? vm.PinProblem ?? vm.NameProblem ?? "";
+            problems.Text = vm.ServerProblem ?? vm.TopicProblem ?? vm.SignInProblem ?? vm.PinProblem ?? vm.NameProblem ?? vm.TemperatureProblem ?? "";
             column.Relayout ();
         }
 

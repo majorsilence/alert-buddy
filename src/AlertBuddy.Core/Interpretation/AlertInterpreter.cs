@@ -78,19 +78,35 @@ namespace AlertBuddy.Core.Interpretation
 
             var source = SourceOf (title);
             var body = message.Message.Trim ();
+            var isTest = IsTest (title);
+            var celsius = TemperatureOf (body);
             var level = LevelOf (message.Priority);
+            if (!isTest)
+                level = LevelOf (level, celsius);
 
-            var kind = IsTest (title) ? InterpretedKind.Test
+            var kind = isTest ? InterpretedKind.Test
                 : level == AlertLevel.Calm ? InterpretedKind.Clear
                 : InterpretedKind.Alert;
 
-            return new InterpretedMessage (message.Id, message.Time, kind, level, source, title, body, TemperatureOf (body));
+            return new InterpretedMessage (message.Id, message.Time, kind, level, source, title, body, celsius);
         }
 
         private AlertLevel LevelOf (int priority)
             => priority >= settings.AlarmPriority ? AlertLevel.Alarm
              : priority >= settings.WarningPriority ? AlertLevel.Warning
              : AlertLevel.Calm;
+
+        // A temperature the message carries is judged against the app's own thresholds, so a household can say how warm is too warm without
+        // changing the server. A tier with no threshold set keeps what the priority said, and a message with no temperature is left alone.
+        private AlertLevel LevelOf (AlertLevel fromPriority, double? celsius)
+        {
+            if (celsius is not { } t || (settings.AlarmTemperature is null && settings.WarningTemperature is null))
+                return fromPriority;
+
+            var alarm = settings.AlarmTemperature is { } a ? t >= a : fromPriority == AlertLevel.Alarm;
+            var warning = settings.WarningTemperature is { } w ? t >= w : fromPriority >= AlertLevel.Warning;
+            return alarm ? AlertLevel.Alarm : warning ? AlertLevel.Warning : AlertLevel.Calm;
+        }
 
         private string SourceOf (string title)
         {

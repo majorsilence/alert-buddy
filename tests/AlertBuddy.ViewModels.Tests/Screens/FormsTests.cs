@@ -563,6 +563,35 @@ namespace AlertBuddy.ViewModels.Tests.Screens
         }
 
         [Fact]
+        public async Task OwnTemperatures_AreSaved_AndJudgeTheNextMessage ()
+        {
+            var (rig, vm) = Open ();
+            vm.UseTemperatureRules = true;
+            vm.WarningTemperature = 30;
+            vm.AlarmTemperature = 40;
+
+            await vm.SaveCommand.ExecuteAsync (null);
+            var change = rig.Engine.Handle (new NtfyEvent (NtfyEventKind.Message,
+                new NtfyMessage ("t1", rig.Clock.Now, "t", "Cellar: warm", "Cellar is at 41 °C", 3, []), MessageOrigin.Live));
+
+            Assert.Equal (AlertBuddy.Core.Alerts.AlertLevel.Alarm, change!.Alert!.Level);
+        }
+
+        [Fact]
+        public void AWarningTemperatureNotBelowTheAlarm_BlocksSaving_OnlyWhileInUse ()
+        {
+            var (_, vm) = Open ();
+            vm.WarningTemperature = 45;
+            vm.AlarmTemperature = 40;
+            Assert.True (vm.SaveCommand.CanExecute (null));
+
+            vm.UseTemperatureRules = true;
+
+            Assert.NotNull (vm.TemperatureProblem);
+            Assert.False (vm.SaveCommand.CanExecute (null));
+        }
+
+        [Fact]
         public void AnInvalidPattern_IsReported_ButDoesNotBlockSaving ()
         {
             var (_, vm) = Open ();

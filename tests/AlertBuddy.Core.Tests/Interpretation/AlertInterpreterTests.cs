@@ -54,6 +54,46 @@ namespace AlertBuddy.Core.Tests.Interpretation
             Assert.Equal (AlertLevel.Calm, Interpret (Message ("Workshop: x", priority: 2), strict).Level);
         }
 
+        [Theory]
+        [InlineData (3, 44.0, AlertLevel.Warning)]       // calm priority, but over the warning temperature
+        [InlineData (3, 50.0, AlertLevel.Alarm)]
+        [InlineData (5, 30.0, AlertLevel.Calm)]          // an alarm priority under the warning temperature is an all clear
+        [InlineData (5, 41.0, AlertLevel.Warning)]
+        public void TemperatureThresholds_OverrideThePriority_WhenTheMessageCarriesATemperature (int priority, double celsius, AlertLevel expected)
+        {
+            var own = new InterpretationSettings { WarningTemperature = 40, AlarmTemperature = 48 };
+
+            Assert.Equal (expected, Interpret (Message ("Workshop: x", $"Workshop is at {celsius} °C", priority), own).Level);
+        }
+
+        [Fact]
+        public void TemperatureThresholds_LeaveAMessageWithNoTemperature_ToThePriority ()
+        {
+            var own = new InterpretationSettings { WarningTemperature = 40, AlarmTemperature = 48 };
+
+            Assert.Equal (AlertLevel.Alarm, Interpret (Message ("Workshop: x", "It is hot", 5), own).Level);
+        }
+
+        [Fact]
+        public void ATierWithNoTemperature_KeepsWhatThePrioritySaid ()
+        {
+            var alarmOnly = new InterpretationSettings { AlarmTemperature = 48 };
+
+            Assert.Equal (AlertLevel.Warning, Interpret (Message ("Workshop: x", "Workshop is at 30 °C", 4), alarmOnly).Level);
+            Assert.Equal (AlertLevel.Warning, Interpret (Message ("Workshop: x", "Workshop is at 30 °C", 5), alarmOnly).Level);   // no longer an alarm, still a warning by priority
+            Assert.Equal (AlertLevel.Alarm, Interpret (Message ("Workshop: x", "Workshop is at 50 °C", 3), alarmOnly).Level);
+        }
+
+        [Fact]
+        public void ATestMessage_IsNotJudgedByTemperature ()
+        {
+            var own = new InterpretationSettings { WarningTemperature = 40, AlarmTemperature = 48 };
+
+            var test = Interpret (Message ("Test: Workshop", "Workshop is at 60 °C", 3), own);
+
+            Assert.Equal ((InterpretedKind.Test, AlertLevel.Calm), (test.Kind, test.Level));
+        }
+
         // ---- title, emoji, source ----
 
         [Theory]

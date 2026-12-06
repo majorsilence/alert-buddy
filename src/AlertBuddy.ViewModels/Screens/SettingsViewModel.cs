@@ -93,6 +93,9 @@ namespace AlertBuddy.ViewModels.Screens
         [ObservableProperty] private TimeOnly nightEnd = new (7, 0);
         [ObservableProperty] private int alarmPriority = 5;
         [ObservableProperty] private int warningPriority = 4;
+        [ObservableProperty] private bool useTemperatureRules;
+        [ObservableProperty] private int warningTemperature = 35;
+        [ObservableProperty] private int alarmTemperature = 45;
         [ObservableProperty] private bool stripLeadingEmoji = true;
         [ObservableProperty] private string sourceSeparator = ": ";
         [ObservableProperty] private string testTitlePattern = InterpretationSettings.DefaultTestTitlePattern;
@@ -237,11 +240,14 @@ namespace AlertBuddy.ViewModels.Screens
              : NewPin != NewPinConfirm ? Words.PinMismatch
              : null;
 
+        /// <summary>The problem with the temperatures, if they are in use: the warning has to come before the alarm.</summary>
+        public string? TemperatureProblem => UseTemperatureRules && WarningTemperature >= AlarmTemperature ? Words.TemperatureOrder : null;
+
         /// <summary>The problem with the buddy's name, if any.</summary>
         public string? NameProblem => BuddyName.Trim ().Length is >= 1 and <= 16 ? null : Words.NameNeeded;
 
         /// <summary>Whether Save may be pressed: nothing is invalid.</summary>
-        public bool CanSave => ServerProblem is null && TopicProblem is null && SignInProblem is null && PinProblem is null && NameProblem is null;
+        public bool CanSave => ServerProblem is null && TopicProblem is null && SignInProblem is null && PinProblem is null && NameProblem is null && TemperatureProblem is null;
 
         /// <summary>Whether the address is plain http on a private network.</summary>
         public bool ServerIsUnencrypted => NtfyEndpoint.Check (ServerUrl) is { IsValid: true, Unencrypted: true };
@@ -250,7 +256,7 @@ namespace AlertBuddy.ViewModels.Screens
         {
             base.OnPropertyChanged (e);
 
-            if (e.PropertyName is nameof (ServerProblem) or nameof (TopicProblem) or nameof (SignInProblem) or nameof (PinProblem) or nameof (NameProblem)
+            if (e.PropertyName is nameof (ServerProblem) or nameof (TopicProblem) or nameof (SignInProblem) or nameof (PinProblem) or nameof (NameProblem) or nameof (TemperatureProblem)
                 or nameof (CanSave) or nameof (ServerIsUnencrypted) or nameof (InterpretationProblems) or nameof (SavedMessage) or nameof (TestResult) or nameof (IsTesting) or nameof (PermissionsRefreshed))
                 return;
 
@@ -259,6 +265,7 @@ namespace AlertBuddy.ViewModels.Screens
             OnPropertyChanged (nameof (SignInProblem));
             OnPropertyChanged (nameof (PinProblem));
             OnPropertyChanged (nameof (NameProblem));
+            OnPropertyChanged (nameof (TemperatureProblem));
             OnPropertyChanged (nameof (CanSave));
             OnPropertyChanged (nameof (ServerIsUnencrypted));
             OnPropertyChanged (nameof (InterpretationProblems));
@@ -398,6 +405,9 @@ namespace AlertBuddy.ViewModels.Screens
             var d = InterpretationSettings.Default;
             AlarmPriority = d.AlarmPriority;
             WarningPriority = d.WarningPriority;
+            UseTemperatureRules = false;
+            WarningTemperature = 35;
+            AlarmTemperature = 45;
             StripLeadingEmoji = d.StripLeadingEmoji;
             SourceSeparator = d.SourceSeparator;
             TestTitlePattern = d.TestTitlePattern;
@@ -425,6 +435,8 @@ namespace AlertBuddy.ViewModels.Screens
             => new () {
                 AlarmPriority = AlarmPriority,
                 WarningPriority = WarningPriority,
+                WarningTemperature = UseTemperatureRules ? WarningTemperature : null,
+                AlarmTemperature = UseTemperatureRules ? AlarmTemperature : null,
                 StripLeadingEmoji = StripLeadingEmoji,
                 SourceSeparator = SourceSeparator,
                 TestTitlePattern = TestTitlePattern,
@@ -462,6 +474,9 @@ namespace AlertBuddy.ViewModels.Screens
             NightEnd = s.Night.End;
             AlarmPriority = s.Interpretation.AlarmPriority;
             WarningPriority = s.Interpretation.WarningPriority;
+            UseTemperatureRules = s.Interpretation.WarningTemperature is not null || s.Interpretation.AlarmTemperature is not null;
+            WarningTemperature = (int?)s.Interpretation.WarningTemperature ?? 35;
+            AlarmTemperature = (int?)s.Interpretation.AlarmTemperature ?? 45;
             StripLeadingEmoji = s.Interpretation.StripLeadingEmoji;
             SourceSeparator = s.Interpretation.SourceSeparator;
             TestTitlePattern = s.Interpretation.TestTitlePattern;
