@@ -24,6 +24,9 @@ namespace AlertBuddy.Shared.Controls
         /// <summary>The outline and shadow colour. Grape ink on a light surface, per PLAN.md section 8.2.</summary>
         public Color OutlineColor { get; set; } = AlertPalette.GrapeInk;
 
+        /// <summary>The hard shadow's colour. The outline's own when null.</summary>
+        public Color? ShadowColor { get; set; }
+
         /// <summary>The outline stroke width, in logical pixels.</summary>
         public float OutlineWidth { get; set; } = 3f;
 
@@ -73,9 +76,11 @@ namespace AlertBuddy.Shared.Controls
             var (tl, tr, br, bl) = CornerRadii;
 
             if (!pressed && ShadowOffset > 0) {
-                var shadow = new RectangleF (bounds.X + ShadowOffset, bounds.Y + ShadowOffset, bounds.Width, bounds.Height);
-                using var shadowBrush = new SolidBrush (OutlineColor);
-                g.FillRoundedRectangle (shadowBrush, shadow, tl, tr, br, bl);
+                // The shadow of the shape with its outline, which reaches half a pen further out than the shape.
+                var half = OutlineWidth / 2;
+                var shadow = new RectangleF (bounds.X + ShadowOffset - half, bounds.Y + ShadowOffset - half, bounds.Width + OutlineWidth, bounds.Height + OutlineWidth);
+                using var shadowBrush = new SolidBrush (ShadowColor ?? OutlineColor);
+                g.FillRoundedRectangle (shadowBrush, shadow, tl + half, tr + half, br + half, bl + half);
             }
 
             var shape = pressed
@@ -91,17 +96,20 @@ namespace AlertBuddy.Shared.Controls
 
         /// <summary>
         /// The logical-pixel rectangle the paper shape fills, given the control's own logical size. The default is the whole control
-        /// less room for the shadow; <see cref="SpeechBubble"/> reserves space below it for its tail instead.
+        /// less room for the shadow, inset by half the outline because a pen draws half its width outside the shape and the control's edge
+        /// would cut that half off; <see cref="SpeechBubble"/> reserves space below it for its tail instead.
         /// </summary>
         protected virtual RectangleF GetSurfaceBounds (float logicalWidth, float logicalHeight)
-            => new (0, 0, logicalWidth - ShadowOffset, logicalHeight - ShadowOffset);
+            => new (OutlineWidth / 2, OutlineWidth / 2, logicalWidth - ShadowOffset - OutlineWidth, logicalHeight - ShadowOffset - OutlineWidth);
 
         /// <inheritdoc/>
         protected override void OnPaint (PaintEventArgs e)
         {
             base.OnPaint (e);
 
+            // Off by default, as in WinForms, which draws a round corner as steps. It stays on for what a derived control paints after this.
             var g = e.Graphics;
+            g.SmoothingMode = Majorsilence.Forms.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             var w = ClientSize.Width;
             var h = ClientSize.Height;

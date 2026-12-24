@@ -22,6 +22,22 @@ namespace AlertBuddy.Shared.Controls
         /// <summary>The label's colour. Grape ink by default; the alarm takeover's Cherry-filled button sets Paper instead (PLAN.md section 8.3's wireframe: "Paper on Cherry").</summary>
         public Color TextColor { get; set; } = AlertPalette.GrapeInk;
 
+        /// <summary>
+        /// Makes this the screen's main button: Paper words on Cherry. By day it has the usual outline; at night the outline is Paper, because
+        /// Cherry straight on the Blueberry ground is hardly visible (1.6 to 1, PLAN.md section 8.2).
+        /// </summary>
+        public bool Primary {
+            init {
+                if (!value)
+                    return;
+
+                FillColor = AlertPalette.Cherry;
+                TextColor = AlertPalette.Paper;
+                OutlineColor = AlertPalette.OnGround;
+                ShadowColor = AlertPalette.GrapeInk;
+            }
+        }
+
         /// <inheritdoc/>
         protected override void OnTextChanged (EventArgs e)
         {
@@ -32,7 +48,7 @@ namespace AlertBuddy.Shared.Controls
         /// <inheritdoc/>
         protected override (float TopLeft, float TopRight, float BottomRight, float BottomLeft) CornerRadii {
             get {
-                var radius = (ClientSize.Height - ShadowOffset) / 2f;
+                var radius = (ClientSize.Height - ShadowOffset - OutlineWidth) / 2f;
                 return (radius, radius, radius, radius);
             }
         }

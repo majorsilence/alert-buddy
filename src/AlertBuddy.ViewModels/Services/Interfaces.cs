@@ -39,6 +39,15 @@ namespace AlertBuddy.ViewModels.Services
 
         /// <summary>A bell struck over and over, a ringing fire bell. Used by the test board.</summary>
         Bell,
+
+        /// <summary>A home smoke alarm: three high beeps, a pause, repeated. Used by the test board.</summary>
+        SmokeAlarm,
+
+        /// <summary>An outdoor siren sliding up and down. Used by the test board.</summary>
+        Siren,
+
+        /// <summary>A buzz that stops and starts. Used by the test board.</summary>
+        Buzzer,
     }
 
     /// <summary>

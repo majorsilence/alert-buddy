@@ -156,7 +156,7 @@ namespace AlertBuddy.Shared.Views
             column.AddParagraph (vm.Privacy);
 
             saved = column.AddParagraph ("");
-            var save = column.Add (new ChunkyButton { Text = Loc.T ("Save"), Height = 64, FillColor = AlertPalette.Cherry, OutlineColor = AlertPalette.GrapeInk, TextColor = AlertPalette.Paper }.Named ("settings.save"));
+            var save = column.Add (new ChunkyButton { Text = Loc.T ("Save"), Height = 64, Primary = true }.Named ("settings.save"));
             scope.Add (save.BindCommand (vm.SaveCommand));
 
             scope.Add (vm.Observe (nameof (SettingsViewModel.SavedMessage), v => v.SavedMessage, m => { saved.Text = m ?? ""; column.Relayout (); }));

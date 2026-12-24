@@ -26,7 +26,7 @@ namespace AlertBuddy.Shared.Controls
 
         /// <inheritdoc/>
         protected override RectangleF GetSurfaceBounds (float logicalWidth, float logicalHeight)
-            => new (0, 0, logicalWidth - ShadowOffset, logicalHeight - ShadowOffset - TailHeight);
+            => base.GetSurfaceBounds (logicalWidth, logicalHeight - TailHeight);
 
         /// <inheritdoc/>
         protected override void OnPaint (PaintEventArgs e)
@@ -41,7 +41,7 @@ namespace AlertBuddy.Shared.Controls
             var body = GetSurfaceBounds (w, h);
 
             // The tail: a small triangle under the bubble, pointing up at the buddy above it.
-            var tailCenter = body.Width / 2f;
+            var tailCenter = body.X + body.Width / 2f;
             var tail = new PointF[] {
                 new (tailCenter - 14, body.Bottom - 1),
                 new (tailCenter + 14, body.Bottom - 1),

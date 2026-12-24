@@ -42,6 +42,51 @@ namespace AlertBuddy.Shared.Tests
         }
 
         [Fact]
+        public async Task OnAWideHome_TheDarkButton_DoesNotCoverTheFirstAlert ()
+        {
+            var app = SmokeTests.CreateApp ();
+            try {
+                var form = new MainForm (app);
+                app.Engine.Handle (new NtfyEvent (NtfyEventKind.Message, new NtfyMessage (
+                    "w1", DateTimeOffset.UtcNow, "home-alerts", "Workshop: temperature warning", "Workshop is at 41.2 °C", 4, [])));
+                HeadlessRenderer.CapturePng (form, 1000, 640);
+
+                var button = Find<Control> (form, "home.bedside");
+                var card = AccessibilityTests.Descendants (form.Controls.Cast<Control> ()).OfType<TicketCard> ().Single ();
+                var list = card.Parent!;
+                Assert.Same (button.Parent, list.Parent);
+                Assert.True (list.Right > button.Left, "the test needs the two side by side to mean anything");
+                Assert.True (list.Top + card.Top >= button.Bottom, $"the card starts at {list.Top + card.Top}, the button ends at {button.Bottom}");
+            } finally {
+                await app.DisposeAsync ();
+            }
+        }
+
+        [Fact]
+        public void AnOutline_IsAsThickAtTheTopAndLeft_AsItsWidth ()
+        {
+            using var form = new Form ();
+            form.Controls.Add (new PaperSurface { Location = new Point (20, 20), Size = new Size (100, 80), OutlineWidth = 4 });
+            using var image = SKBitmap.Decode (HeadlessRenderer.CapturePng (form, 200, 200));
+
+            // The dark run from the control's edge inward, through the middle of each side: the shape's fill is light, so it ends the run.
+            var scale = image.Width / 200;
+            int Run (int x, int y, int dx, int dy)
+            {
+                while (image.GetPixel (x, y).Red > 128)
+                    (x, y) = (x + dx, y + dy);
+                var length = 0;
+                for (; image.GetPixel (x, y).Red <= 128; length++)
+                    (x, y) = (x + dx, y + dy);
+                return length;
+            }
+
+            // Starting clear of the window's own border and title bar.
+            Assert.Equal (4 * scale, Run (5 * scale, 100 * scale, 1, 0));
+            Assert.Equal (4 * scale, Run (70 * scale, 45 * scale, 0, 1));
+        }
+
+        [Fact]
         public async Task OnHome_TheDarkButton_IsNotCoveredByTheBuddy ()
         {
             var app = SmokeTests.CreateApp ();
@@ -119,14 +164,14 @@ namespace AlertBuddy.Shared.Tests
                 Render (form);
                 Press (form, Find<Control> (form, "practice.board"));
                 var board = Assert.IsType<TestBoardViewModel> (app.Navigator.Current);
-                var idle = HeadlessRenderer.CapturePng (form, 420, 720);
+                var idle = HeadlessRenderer.CapturePng (form, 420, 1400);
 
                 foreach (var device in board.Devices) {
                     var picture = Find<AlarmDevice> (form, $"board.device.{device}");
 
                     Press (form, picture);
                     Assert.Equal ((device, true), (board.Active, picture.Sounding));
-                    var on = HeadlessRenderer.CapturePng (form, 420, 720);
+                    var on = HeadlessRenderer.CapturePng (form, 420, 1400);
                     Directory.CreateDirectory ("render-out");
                     File.WriteAllBytes ($"render-out/testboard-{device}.png", on);      // for the design review; the folder is git-ignored
                     Assert.False (on.AsSpan ().SequenceEqual (idle), $"{device} drew the same whether it was on or off");

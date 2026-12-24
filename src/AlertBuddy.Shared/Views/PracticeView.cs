@@ -68,7 +68,7 @@ namespace AlertBuddy.Shared.Views
             };
             Controls.Add (startButton);
 
-            toldButton = new ChunkyButton { Text = Loc.T ("I told a grown-up"), Height = 64, FillColor = AlertPalette.Cherry, OutlineColor = AlertPalette.GrapeInk, TextColor = AlertPalette.Paper }.Named ("practice.told");
+            toldButton = new ChunkyButton { Text = Loc.T ("I told a grown-up"), Height = 64, Primary = true }.Named ("practice.told");
             scope.Add (toldButton.BindCommand (vm.ToldAGrownUpCommand));
             Controls.Add (toldButton);
 

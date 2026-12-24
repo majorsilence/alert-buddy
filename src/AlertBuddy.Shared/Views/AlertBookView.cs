@@ -62,7 +62,7 @@ namespace AlertBuddy.Shared.Views
             }
 
             foreach (var group in vm.Groups) {
-                list.Controls.Add (new Label { AutoSize = true, Text = group.Heading, ForeColor = AlertPalette.OnGround, Tag = "heading" });
+                list.Controls.Add (new Label { AutoSize = false, Height = 28, Text = group.Heading, ForeColor = AlertPalette.OnGround, Tag = "heading" });
                 foreach (var item in group.Items) {
                     var card = new TicketCard {
                         Source = item.Source, TimeAgo = item.TimeAgo, Sentence = item.Sentence,
@@ -83,8 +83,8 @@ namespace AlertBuddy.Shared.Views
             var top = 0;
             foreach (var child in list.Controls) {
                 child.Location = new Point (0, top);
-                if (child is TicketCard)
-                    child.Width = Math.Max (200, list.Width - 4);
+                // The headings too: sized to its words, a heading was laid out before it had measured them, and the card under it covered it.
+                child.Width = Math.Max (200, list.Width - 4);
                 top += child.Height + (child is TicketCard ? 12 : 4);
             }
         }
