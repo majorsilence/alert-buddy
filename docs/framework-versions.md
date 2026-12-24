@@ -17,6 +17,7 @@ line here: the version, the date, what it unlocked, what it broke. CI never uses
 | 26.11.1 | 2026-10-10 | `Speech` lists the installed voices and speaks with a chosen one (#456); Linux speech falls back to speech-dispatcher (#462); a keyboard inset the input pane no longer has is cleared (#464) | None found yet | none |
 | 26.11.2 | 2026-10-10 | `Speech.GetVoicesAsync` takes a language and can estimate the sex of Android voices from a spoken sample (#467) | None found yet | none |
 | 26.11.20 | 2026-12-01 | Thread-safe text measurement and renderer (26.11.3); a desktop Avalonia window drawn at its real size on a scaled display (#731); button and picture box images scale with the display (#735); TreeView, scroll bar, menu, tooltip and print-dialog fixes | None found yet | none |
+| 26.12.1 | 2026-12-24 | `Graphics.DrawString` and `DrawImage` keep fractional positions (#797); wheel scrolling (#765) and missing-glyph fallback (#771) in the browser; no border on a rounded control with no border width (#766); `ComboBox.Text` holds the picked item when `DropDownClosed` fires (#837) | Four golden images moved by a fraction of a pixel (round shapes and centred text) and were renewed. None found yet | none |
 
 Released items: F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F23, F24, F26, F27, F28
 
