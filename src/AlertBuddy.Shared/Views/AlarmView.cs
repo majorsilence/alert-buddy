@@ -40,17 +40,19 @@ namespace AlertBuddy.Shared.Views
             heading = new Label { AutoSize = false, Text = vm.Heading, ForeColor = AlertPalette.OnGround, Font = AlertFonts.Display (24), TextAlign = ContentAlignment.TopCenter };
             Controls.Add (heading);
 
-            detail = new Label { AutoSize = true, ForeColor = AlertPalette.OnGround };
+            // These lines are as wide as the page and centre their own words. Sizing them to their words and centring them by that size put them
+            // off to one side, because a label that has just been given its words has not measured them yet.
+            detail = new Label { AutoSize = false, ForeColor = AlertPalette.OnGround, TextAlign = ContentAlignment.TopCenter }.Named ("alarm.detail");
             Controls.Add (detail);
 
-            stopwatch = new Label { AutoSize = true, ForeColor = AlertPalette.OnGround, Font = AlertFonts.Display (20) }.Named ("alarm.stopwatch");
+            stopwatch = new Label { AutoSize = false, ForeColor = AlertPalette.OnGround, Font = AlertFonts.Display (20), TextAlign = ContentAlignment.TopCenter }.Named ("alarm.stopwatch");
             Controls.Add (stopwatch);
 
-            toldButton = new ChunkyButton { Text = vm.ToldButtonText, Height = 72, FillColor = AlertPalette.Cherry, OutlineColor = AlertPalette.GrapeInk, TextColor = AlertPalette.Paper }.Named ("alarm.told");
+            toldButton = new ChunkyButton { Text = vm.ToldButtonText, Height = 72, Primary = true }.Named ("alarm.told");
             toldButton.Click += (_, _) => vm.ToldAGrownUpCommand.Execute (null);
             Controls.Add (toldButton);
 
-            thankYou = new Label { AutoSize = true, ForeColor = AlertPalette.OnGround, Visible = false, Text = vm.ThankYouText };
+            thankYou = new Label { AutoSize = false, TextAlign = ContentAlignment.TopCenter, ForeColor = AlertPalette.OnGround, Visible = false, Text = vm.ThankYouText };
             Controls.Add (thankYou);
 
             // A plain tap: it only changes local state, and a hold in front of it made a grown-up wait while the alarm sounded.
@@ -62,7 +64,10 @@ namespace AlertBuddy.Shared.Views
                 stopwatch.Text = text;
                 PerformCustomLayout ();
             }));
-            scope.Add (vm.Observe (nameof (AlarmViewModel.Detail), v => v.Detail, text => detail.Text = text));
+            scope.Add (vm.Observe (nameof (AlarmViewModel.Detail), v => v.Detail, text => {
+                detail.Text = text;
+                PerformCustomLayout ();
+            }));
             scope.Add (vm.Observe (nameof (AlarmViewModel.IsAcknowledged), v => v.IsAcknowledged, acknowledged => {
                 beacon.Level = acknowledged ? BeaconMood.Reassured : BeaconMood.Alarm;
                 toldButton.Visible = !acknowledged;
@@ -87,15 +92,18 @@ namespace AlertBuddy.Shared.Views
             var headingLines = Math.Max (1, (heading.Text.Length * headingCharWidth + headingWidth - 1) / headingWidth);
             heading.Size = new Size (headingWidth, headingLines * headingLine);
             heading.Location = new Point (centerX - heading.Width / 2, beacon.Bottom + 16);
-            detail.Location = new Point (centerX - detail.Width / 2, heading.Bottom + 8);
+            detail.Size = new Size (headingWidth, FormColumn.ParagraphHeight (detail.Text, headingWidth));
+            detail.Location = new Point (heading.Left, heading.Bottom + 8);
 
-            stopwatch.Location = new Point (centerX - stopwatch.Width / 2, detail.Bottom + 12);
+            stopwatch.Size = new Size (headingWidth, 32);
+            stopwatch.Location = new Point (heading.Left, detail.Bottom + 8);
 
             if (!vm.IsAcknowledged) {
                 toldButton.Size = new Size (Math.Min (420, w - 48), 72);
                 toldButton.Location = new Point (centerX - toldButton.Width / 2, stopwatch.Bottom + 28);
             } else {
-                thankYou.Location = new Point (centerX - thankYou.Width / 2, stopwatch.Bottom + 28);
+                thankYou.Size = new Size (headingWidth, FormColumn.ParagraphHeight (thankYou.Text, headingWidth));
+                thankYou.Location = new Point (heading.Left, stopwatch.Bottom + 28);
             }
 
             gotItButton.Location = new Point (centerX - gotItButton.Width / 2, Height - gotItButton.Height - 24);

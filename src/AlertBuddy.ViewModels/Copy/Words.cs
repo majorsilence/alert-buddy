@@ -86,6 +86,10 @@ namespace AlertBuddy.ViewModels.Copy
             Screens.BoardDevice.Strobe => Loc.T ("Strobe light"),
             Screens.BoardDevice.HornStrobe => Loc.T ("Horn and strobe"),
             Screens.BoardDevice.Bell => Loc.T ("Bell"),
+            Screens.BoardDevice.SmokeAlarm => Loc.T ("Smoke alarm"),
+            Screens.BoardDevice.Siren => Loc.T ("Siren"),
+            Screens.BoardDevice.SpinningLight => Loc.T ("Spinning light"),
+            Screens.BoardDevice.Buzzer => Loc.T ("Buzzer"),
             _ => Loc.T ("Ceiling speaker"),
         };
 
@@ -94,8 +98,15 @@ namespace AlertBuddy.ViewModels.Copy
             Screens.BoardDevice.Strobe => Loc.T ("A bright light that flashes. It makes no sound."),
             Screens.BoardDevice.HornStrobe => Loc.T ("A loud horn that beeps three times, and a flashing light."),
             Screens.BoardDevice.Bell => Loc.T ("A bell that rings and rings."),
+            Screens.BoardDevice.SmokeAlarm => Loc.T ("Three high beeps, then a rest. It watches for smoke."),
+            Screens.BoardDevice.Siren => Loc.T ("A big outdoor siren. Its sound slides up, then down."),
+            Screens.BoardDevice.SpinningLight => Loc.T ("A light that turns round and round. It makes no sound."),
+            Screens.BoardDevice.Buzzer => Loc.T ("A buzz that stops and starts."),
             _ => Loc.T ("A chime, then a voice that says what to do."),
         };
+
+        /// <summary>What a screen reader says for a device that is on: its movement is not read, so the state is put in words.</summary>
+        public static string BoardOn (Screens.BoardDevice device) => Loc.F ("On now. {0}", BoardCaption (device));
 
         /// <summary>Practice mode's banner.</summary>
         public static string PracticeBanner => Loc.T ("Practice. Nothing is really hot.");

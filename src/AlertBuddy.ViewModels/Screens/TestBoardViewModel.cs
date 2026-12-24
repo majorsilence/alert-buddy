@@ -21,6 +21,18 @@ namespace AlertBuddy.ViewModels.Screens
 
         /// <summary>A ceiling speaker: a chime, then a voice.</summary>
         Speaker,
+
+        /// <summary>A home smoke alarm: three high beeps and a pause.</summary>
+        SmokeAlarm,
+
+        /// <summary>An outdoor siren that slides up and down.</summary>
+        Siren,
+
+        /// <summary>A light that turns, no sound.</summary>
+        SpinningLight,
+
+        /// <summary>A buzzer that stops and starts.</summary>
+        Buzzer,
     }
 
     /// <summary>
@@ -39,6 +51,7 @@ namespace AlertBuddy.ViewModels.Screens
         private readonly IScheduler scheduler;
         private readonly ISpeaker? speaker;
         private IDisposable? announcement;
+        private IDisposable? voiceRepeat;
         private bool looping;
 
         [ObservableProperty]
@@ -48,7 +61,10 @@ namespace AlertBuddy.ViewModels.Screens
         private string soundNote = "";
 
         /// <summary>The devices on the board, in the order they are laid out.</summary>
-        public IReadOnlyList<BoardDevice> Devices { get; } = [BoardDevice.Strobe, BoardDevice.HornStrobe, BoardDevice.Bell, BoardDevice.Speaker];
+        public IReadOnlyList<BoardDevice> Devices { get; } = [
+            BoardDevice.Strobe, BoardDevice.HornStrobe, BoardDevice.Bell, BoardDevice.Speaker,
+            BoardDevice.SmokeAlarm, BoardDevice.Siren, BoardDevice.SpinningLight, BoardDevice.Buzzer,
+        ];
 
         /// <summary>The title of the screen.</summary>
         public string Heading => Words.BoardHeading;
@@ -71,6 +87,9 @@ namespace AlertBuddy.ViewModels.Screens
             BoardDevice.HornStrobe => Cue.Code3,          // the "temporal 3" horn: three beeps, a pause
             BoardDevice.Bell => Cue.Bell,
             BoardDevice.Speaker => Cue.VoiceEvacuation,
+            BoardDevice.SmokeAlarm => Cue.SmokeAlarm,
+            BoardDevice.Siren => Cue.Siren,
+            BoardDevice.Buzzer => Cue.Buzzer,
             _ => null,
         };
 
@@ -94,15 +113,42 @@ namespace AlertBuddy.ViewModels.Screens
                 return;
             }
 
+            if (device == BoardDevice.Speaker) {
+                if (speaker is { IsSupported: true }) {
+                    StartVoiceCycle ();
+                    return;
+                }
+
+                SoundNote = Words.NoVoice;
+            }
+
             sound.StartLoop (cue, PracticeViewModel.PracticeVolume);
             looping = true;
+        }
 
-            if (device == BoardDevice.Speaker) {
-                if (speaker is not { IsSupported: true })
-                    SoundNote = Words.NoVoice;
-                else
-                    announcement = scheduler.Schedule (AlertFeedback.AnnounceAfterTone, Announce);
-            }
+        // The chime once, the voice after it, and the pair again until it is stopped, as the real alarm does. A looping chime would ring over the words.
+        private void StartVoiceCycle ()
+        {
+            ChimeThenAnnounce ();
+            voiceRepeat = scheduler.Every (AlertFeedback.VoiceRepeat, ChimeThenAnnounce);
+        }
+
+        private void ChimeThenAnnounce ()
+        {
+            if (IsDisposed || Active != BoardDevice.Speaker)
+                return;
+
+            sound.Play (Cue.VoiceEvacuation, PracticeViewModel.PracticeVolume);
+            announcement?.Dispose ();
+            announcement = scheduler.Schedule (AlertFeedback.AnnounceAfterTone, Announce);
+        }
+
+        private void StopVoice ()
+        {
+            voiceRepeat?.Dispose ();
+            voiceRepeat = null;
+            announcement?.Dispose ();
+            announcement = null;
         }
 
         private void Announce ()
@@ -115,8 +161,7 @@ namespace AlertBuddy.ViewModels.Screens
         [RelayCommand]
         private void Stop ()
         {
-            announcement?.Dispose ();
-            announcement = null;
+            StopVoice ();
             if (looping) {
                 looping = false;
                 sound.StopLoop ();
@@ -136,7 +181,7 @@ namespace AlertBuddy.ViewModels.Screens
         /// <inheritdoc/>
         protected override void OnDisposed ()
         {
-            announcement?.Dispose ();
+            StopVoice ();
             if (looping) {
                 looping = false;
                 sound.StopLoop ();

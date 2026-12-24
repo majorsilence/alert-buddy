@@ -23,7 +23,7 @@ namespace AlertBuddy.Shared.Tests
             var edges = 0;
             var wasOn = false;
             for (var t = 0.0; t < 10; t += 0.01) {
-                var on = AlarmDevice.FlashIsOn (t);
+                var on = BoardMotion.FlashIsOn (t);
                 if (on && !wasOn)
                     edges++;
                 wasOn = on;
@@ -38,14 +38,14 @@ namespace AlertBuddy.Shared.Tests
             var beeps = 0;
             var wasOn = false;
             for (var t = 0.0; t < 4; t += 0.01) {
-                var on = AlarmDevice.HornIsOn (t);
+                var on = BoardMotion.BeepIsOn (t);
                 if (on && !wasOn)
                     beeps++;
                 wasOn = on;
             }
 
             Assert.Equal (3, beeps);
-            Assert.False (AlarmDevice.HornIsOn (3.2));   // the pause
+            Assert.False (BoardMotion.BeepIsOn (3.2));   // the pause
         }
 
         [Fact]

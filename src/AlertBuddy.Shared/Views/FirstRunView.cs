@@ -42,7 +42,7 @@ namespace AlertBuddy.Shared.Views
             scope.Add (backButton.BindCommand (vm.BackCommand));
             Controls.Add (backButton);
 
-            nextButton = new ChunkyButton { Size = new Size (160, 56), FillColor = AlertPalette.Cherry, OutlineColor = AlertPalette.GrapeInk, TextColor = AlertPalette.Paper }.Named ("firstRun.next");
+            nextButton = new ChunkyButton { Size = new Size (160, 56), Primary = true }.Named ("firstRun.next");
             scope.Add (nextButton.BindCommand (vm.NextCommand));
             Controls.Add (nextButton);
 

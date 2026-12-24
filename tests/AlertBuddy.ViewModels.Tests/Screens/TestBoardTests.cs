@@ -1,4 +1,5 @@
 using AlertBuddy.Core.Settings;
+using AlertBuddy.ViewModels.Copy;
 using AlertBuddy.ViewModels.Screens;
 using AlertBuddy.ViewModels.Services;
 using Xunit;
@@ -40,7 +41,9 @@ namespace AlertBuddy.ViewModels.Tests.Screens
         [Theory]
         [InlineData (BoardDevice.HornStrobe, "Loop:Code3@0.4")]
         [InlineData (BoardDevice.Bell, "Loop:Bell@0.4")]
-        [InlineData (BoardDevice.Speaker, "Loop:VoiceEvacuation@0.4")]
+        [InlineData (BoardDevice.SmokeAlarm, "Loop:SmokeAlarm@0.4")]
+        [InlineData (BoardDevice.Siren, "Loop:Siren@0.4")]
+        [InlineData (BoardDevice.Buzzer, "Loop:Buzzer@0.4")]
         public async Task ADeviceSoundsQuietly_UntilItIsPressedAgain (BoardDevice device, string expected)
         {
             await using var rig = new AppRig ();
@@ -55,16 +58,66 @@ namespace AlertBuddy.ViewModels.Tests.Screens
             Assert.Equal ([expected, "StopLoop"], rig.Sound.Calls);
         }
 
-        [Fact]
-        public async Task TheStrobeIsSilent_ButStillOn ()
+        [Theory]
+        [InlineData (BoardDevice.Strobe)]
+        [InlineData (BoardDevice.SpinningLight)]
+        public async Task ALightIsSilent_ButStillOn (BoardDevice light)
         {
             await using var rig = new AppRig ();
             var board = Open (rig);
 
-            board.ToggleCommand.Execute (BoardDevice.Strobe);
+            board.ToggleCommand.Execute (light);
 
-            Assert.Equal (BoardDevice.Strobe, board.Active);
+            Assert.Equal (light, board.Active);
             Assert.Empty (rig.Sound.Calls);
+        }
+
+        [Fact]
+        public async Task EveryKindOfDeviceIsOnTheBoard_WithItsOwnNameAndCaption ()
+        {
+            await using var rig = new AppRig ();
+            var board = Open (rig);
+
+            Assert.Equal (Enum.GetValues<BoardDevice> ().Order (), board.Devices.Order ());
+            Assert.Equal (board.Devices.Count, board.Devices.Select (Words.BoardName).Distinct ().Count ());
+            Assert.Equal (board.Devices.Count, board.Devices.Select (Words.BoardCaption).Distinct ().Count ());
+        }
+
+        [Fact]
+        public async Task TheSpeakerTakesTurns_ChimeThenVoice_UntilStopped ()
+        {
+            await using var rig = new AppRig ();
+            var board = Open (rig);
+
+            // Not a loop: a chime ringing under the words would drown them.
+            board.ToggleCommand.Execute (BoardDevice.Speaker);
+            Assert.Equal (["Play:VoiceEvacuation@0.4"], rig.Sound.Calls);
+
+            rig.Clock.Advance (AlertFeedback.VoiceRepeat);
+            rig.Clock.Advance (AlertFeedback.AnnounceAfterTone);
+            Assert.Equal (["Play:VoiceEvacuation@0.4", "Play:VoiceEvacuation@0.4"], rig.Sound.Calls);
+            Assert.Equal (2, rig.Speaker.Said.Count);
+
+            board.ToggleCommand.Execute (BoardDevice.Speaker);
+            rig.Clock.Advance (AlertFeedback.VoiceRepeat);
+            rig.Clock.Advance (AlertFeedback.AnnounceAfterTone);
+            Assert.Equal (2, rig.Sound.Calls.Count);
+            Assert.Equal (2, rig.Speaker.Said.Count);
+        }
+
+        [Fact]
+        public async Task SwitchingTheSpeakerOffAndOn_LeavesNoOldTurnsRunning ()
+        {
+            await using var rig = new AppRig ();
+            var board = Open (rig);
+            board.ToggleCommand.Execute (BoardDevice.Speaker);
+            board.ToggleCommand.Execute (BoardDevice.Speaker);
+            board.ToggleCommand.Execute (BoardDevice.Speaker);
+            rig.Sound.Calls.Clear ();
+
+            rig.Clock.Advance (AlertFeedback.VoiceRepeat);
+
+            Assert.Equal (["Play:VoiceEvacuation@0.4"], rig.Sound.Calls);      // one chime, not one for each time it was switched on
         }
 
         [Fact]

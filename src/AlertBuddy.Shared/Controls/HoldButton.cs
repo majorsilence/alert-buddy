@@ -41,7 +41,7 @@ namespace AlertBuddy.Shared.Controls
         /// <inheritdoc/>
         protected override (float TopLeft, float TopRight, float BottomRight, float BottomLeft) CornerRadii {
             get {
-                var radius = (ClientSize.Height - ShadowOffset) / 2f;
+                var radius = (ClientSize.Height - ShadowOffset - OutlineWidth) / 2f;
                 return (radius, radius, radius, radius);
             }
         }

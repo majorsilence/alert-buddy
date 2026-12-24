@@ -20,6 +20,9 @@ namespace AlertBuddy.Shared.Platform
             Cue.Continuous => "continuous",
             Cue.VoiceEvacuation => "voice",
             Cue.Bell => "bell",
+            Cue.SmokeAlarm => "smoke",
+            Cue.Siren => "siren",
+            Cue.Buzzer => "buzzer",
             _ => "practice",
         };
 

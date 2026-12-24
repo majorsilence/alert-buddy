@@ -87,6 +87,7 @@ namespace AlertBuddy.Shared.Controls
             base.OnPaint (e);
 
             var g = e.Graphics;
+            g.SmoothingMode = Majorsilence.Forms.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             var w = ClientSize.Width;
             var h = ClientSize.Height;

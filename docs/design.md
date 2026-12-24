@@ -19,6 +19,7 @@ Everything that moves, and what it does when motion is reduced:
 | Thing | Moves when | Reduced |
 |---|---|---|
 | `BeaconBuddy` beam | On its own: sweeps for a warning, spins for an alarm | Stops. The lamp pulses in colour instead (`ReduceMotion`) |
+| `AlarmDevice` (test board) | In answer to a press, until it is pressed again: strobe flash (once a second), spinning beam, hammer, shaking, spreading sound marks | Still. Lights glow steadily and the sound marks are drawn in place. The outline and "On now." say it is on |
 | `HoldButton` ring | In answer to a press: fills over about 2 seconds | Still fills. It is progress the person is holding for, not decoration, and removing it would hide how long to hold |
 | Buttons | In answer to a touch: the shadow collapses | Unchanged; a single step, not an animation |
 | Page changes | None. Pages are swapped, not slid | n/a |

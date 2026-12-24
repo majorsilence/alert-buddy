@@ -6,7 +6,7 @@ namespace AlertBuddy.Shared.Tests
 {
     public class SoundFilesTests
     {
-        private static string SoundsDirectory ()
+        internal static string SoundsDirectory ()
         {
             var dir = Directory.GetCurrentDirectory ();
             while (dir is not null && !File.Exists (Path.Combine (dir, "AlertBuddy.slnx")))

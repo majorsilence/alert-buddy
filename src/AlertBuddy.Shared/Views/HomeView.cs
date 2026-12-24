@@ -195,10 +195,10 @@ namespace AlertBuddy.Shared.Views
             practiceButton.Location = new Point (paneLeft + paneWidth / 2 + 16, Height - buttonsHeight);
 
             if (mode == LayoutMode.Expanded) {
-                // The list gets the whole right pane, top to bottom, under its own heading.
+                // The list gets the whole right pane, top to bottom, under its own heading and clear of the Dark button in the corner.
                 var listLeft = paneWidth + 16;
                 rightNow.Location = new Point (listLeft + 8, 24);
-                alertList.Location = new Point (listLeft, rightNow.Bottom + 12);
+                alertList.Location = new Point (listLeft, Math.Max (rightNow.Bottom, bedsideButton.Bottom) + 12);
                 alertList.Size = new Size (Math.Max (0, w - listLeft - 16), Math.Max (0, Height - alertList.Top - 16));
             } else {
                 var listTop = (bannerLine.Visible ? bannerLine.Bottom : connectionLine.Bottom) + 8;

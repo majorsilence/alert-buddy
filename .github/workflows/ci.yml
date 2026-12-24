@@ -63,7 +63,10 @@ jobs:
           dotnet test tests/AlertBuddy.Shared.Tests -c Release --no-restore
       - name: Test at a scaled display
         # The framework's own suite runs at MF_HEADLESS_SCALE=2 too, because scale is where custom painting goes wrong.
-        run: MF_HEADLESS_SCALE=2 dotnet test tests/AlertBuddy.Shared.Tests -c Release --no-restore
+        # 2.75 is a common phone, where font sizes round up; whole-number scales missed text that was cut off there.
+        run: |
+          MF_HEADLESS_SCALE=2 dotnet test tests/AlertBuddy.Shared.Tests -c Release --no-restore
+          MF_HEADLESS_SCALE=2.75 dotnet test tests/AlertBuddy.Shared.Tests -c Release --no-restore
       - name: Upload design-review renders
         if: always()
         uses: actions/upload-artifact@v4
