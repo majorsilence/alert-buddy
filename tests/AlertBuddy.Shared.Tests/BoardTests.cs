@@ -184,7 +184,7 @@ namespace AlertBuddy.Shared.Tests
 
             foreach (var device in devices) {
                 Assert.True (device.Width >= 140 && device.Height >= 140, $"{device.Device} is {device.Width}x{device.Height}");
-                Assert.True (device.Left >= 0 && device.Right <= board.Width - 16, $"{device.Device} runs under the scroll bar at {width} wide");
+                Assert.True (device.Left >= 0 && device.Right <= board.Width - 22, $"{device.Device} runs under the scroll bar at {width} wide");
                 Assert.DoesNotContain (devices, other => other != device && other.Bounds.IntersectsWith (device.Bounds));
             }
 

@@ -72,7 +72,7 @@ namespace AlertBuddy.Shared.Views
         /// <summary>A wrapping paragraph. Empty, it takes no room.</summary>
         public Label AddParagraph (string text, Color? colour = null)
         {
-            var label = new Label { AutoSize = true, Text = text, ForeColor = colour ?? AlertPalette.OnGround };
+            var label = new Paragraph { AutoSize = true, Text = text, ForeColor = colour ?? AlertPalette.OnGround };
             messages.Add (label);
             Add (label);
             return label;
@@ -115,6 +115,20 @@ namespace AlertBuddy.Shared.Views
                 message.Visible = message.Text.Length > 0;
 
             PerformLayout ();
+        }
+
+        // TEMP-SHIM (F29): a label is measured at its logical font size but drawn at the device one, rounded to a whole pixel. Where that
+        // rounds up (a phone at 2.75) the text needs a little more than was measured, and the whole last line is left out.
+        private sealed class Paragraph : Label
+        {
+            private const float Allowance = 1.03f;
+
+            public override Size GetPreferredSize (Size proposedSize)
+            {
+                var limited = proposedSize.Width > 0 && proposedSize.Width < int.MaxValue;
+                var size = base.GetPreferredSize (limited ? new Size ((int)(proposedSize.Width / Allowance), proposedSize.Height) : proposedSize);
+                return new Size (size.Width, (int)Math.Ceiling (size.Height * Allowance));
+            }
         }
     }
 }

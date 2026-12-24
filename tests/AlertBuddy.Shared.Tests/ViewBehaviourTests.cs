@@ -70,7 +70,8 @@ namespace AlertBuddy.Shared.Tests
             using var image = SKBitmap.Decode (HeadlessRenderer.CapturePng (form, 200, 200));
 
             // The dark run from the control's edge inward, through the middle of each side: the shape's fill is light, so it ends the run.
-            var scale = image.Width / 200;
+            var scale = image.Width / 200f;
+            int At (int logical) => (int)Math.Round (logical * scale);
             int Run (int x, int y, int dx, int dy)
             {
                 while (image.GetPixel (x, y).Red > 128)
@@ -82,8 +83,8 @@ namespace AlertBuddy.Shared.Tests
             }
 
             // Starting clear of the window's own border and title bar.
-            Assert.Equal (4 * scale, Run (5 * scale, 100 * scale, 1, 0));
-            Assert.Equal (4 * scale, Run (70 * scale, 45 * scale, 0, 1));
+            Assert.Equal (At (4), Run (At (5), At (100), 1, 0));
+            Assert.Equal (At (4), Run (At (70), At (45), 0, 1));
         }
 
         [Fact]

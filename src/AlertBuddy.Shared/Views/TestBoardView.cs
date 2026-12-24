@@ -13,7 +13,7 @@ namespace AlertBuddy.Shared.Views
     public sealed class TestBoardView : UserControl
     {
         private const int Gap = 12;
-        private const int ScrollBarRoom = 20;
+        private const int ScrollBarRoom = 24;         // the framework's bar is 22 wide on a phone; any less and a sideways bar appears too
         private const int WideBoard = 700;
         private const int SmallestCard = 150;
         private const int LargestCard = 240;
